@@ -6,6 +6,7 @@ import html
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -25,13 +26,20 @@ def get(path, **params):
         return json.load(resp)
 
 
-def paged(path, key, **params):
+def paged(path, key, page_size=100, **params):
+    """Read every page of a list API. A failing call is reported and skipped, so one
+    bad request never stops the whole report."""
     items, page = [], 1
     while True:
-        data = get(path, p=page, ps=500, **params)
+        try:
+            data = get(path, p=page, ps=page_size, **params)
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "replace")[:300]
+            print(f"WARNING: {path} {params} page {page} -> HTTP {e.code} {body}")
+            return items
         items.extend(data.get(key, []))
         total = data.get("paging", {}).get("total", data.get("total", 0))
-        if page * 500 >= total or not data.get(key):
+        if page * page_size >= total or not data.get(key) or page * page_size >= 10000:
             return items
         page += 1
 
@@ -42,9 +50,13 @@ def main():
     projects.sort()
     rows, issues, hotspots = [], [], []
     for key in projects:
-        measures = {m["metric"]: m.get("value", "") for m in
-                    get("/api/measures/component", component=key, metricKeys=",".join(METRICS))["component"]["measures"]}
-        gate = get("/api/qualitygates/project_status", projectKey=key)["projectStatus"]["status"]
+        try:
+            measures = {m["metric"]: m.get("value", "") for m in
+                        get("/api/measures/component", component=key, metricKeys=",".join(METRICS))["component"]["measures"]}
+            gate = get("/api/qualitygates/project_status", projectKey=key)["projectStatus"]["status"]
+        except urllib.error.HTTPError as e:
+            print(f"WARNING: could not read measures for {key}: HTTP {e.code}")
+            measures, gate = {}, "NOT ANALYSED"
         rows.append((key, gate, measures))
         for i in paged("/api/issues/search", "issues", componentKeys=key, resolved="false"):
             issues.append({
