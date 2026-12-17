@@ -3,6 +3,7 @@ package com.scholarfinder.scholarship.controller;
 import com.scholarfinder.scholarship.dto.ApiResponse;
 import com.scholarfinder.scholarship.dto.StudentDocumentDto;
 import com.scholarfinder.scholarship.service.StudentDocumentService;
+import com.scholarfinder.scholarship.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -23,10 +24,13 @@ import java.util.List;
 public class StudentDocumentController {
 
     private final StudentDocumentService studentDocumentService;
+    private final AuthorizationService authorizationService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<StudentDocumentDto>>> getDocuments(
             @PathVariable Long studentId) {
+        // R2 + R4: documents are released only to their owner (or an admin)
+        authorizationService.requireSelfOrAdmin(studentId);
         try {
             List<StudentDocumentDto> documents = studentDocumentService.getDocuments(studentId);
             return ResponseEntity.ok(ApiResponse.success(documents, "Student documents retrieved"));
@@ -42,6 +46,7 @@ public class StudentDocumentController {
             @PathVariable Long studentId,
             @PathVariable String documentKey,
             @RequestBody StudentDocumentDto request) {
+        authorizationService.requireSelfOrAdmin(studentId);
         try {
             StudentDocumentDto document = studentDocumentService.upsertDocument(
                 studentId,
@@ -60,6 +65,7 @@ public class StudentDocumentController {
     public ResponseEntity<ApiResponse<Void>> deleteDocument(
             @PathVariable Long studentId,
             @PathVariable String documentKey) {
+        authorizationService.requireSelfOrAdmin(studentId);
         try {
             studentDocumentService.deleteDocument(studentId, documentKey);
             return ResponseEntity.ok(ApiResponse.success(null, "Student document removed"));

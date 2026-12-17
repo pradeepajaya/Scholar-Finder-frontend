@@ -5,6 +5,8 @@ import com.scholarfinder.scholarship.dto.InstitutionApplicationDto;
 import com.scholarfinder.scholarship.entity.Scholarship;
 import com.scholarfinder.scholarship.service.ApplicationService;
 import com.scholarfinder.scholarship.service.ScholarshipService;
+import com.scholarfinder.scholarship.security.AuthorizationService;
+import com.scholarfinder.scholarship.security.AuthUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +26,7 @@ public class ScholarshipController {
 
     private final ScholarshipService scholarshipService;
     private final ApplicationService applicationService;
+    private final AuthorizationService authorizationService;
 
     /**
      * Get matched scholarships for a student.
@@ -33,6 +36,8 @@ public class ScholarshipController {
      */
     @PostMapping("/matches")
     public ResponseEntity<ApiResponse<MatchResponse>> getMatches(@RequestBody MatchRequest request) {
+        // R2: a student can only request their own matches
+        authorizationService.requireSelfOrAdmin(request.getStudentUserId());
         log.info("Getting scholarship matches for student: {}", request.getStudentUserId());
         
         try {
@@ -77,6 +82,7 @@ public class ScholarshipController {
             @PathVariable Long scholarshipId,
             @PathVariable Long studentUserId) {
         
+        authorizationService.requireSelfOrAdmin(studentUserId);
         log.info("Getting match details for student {} and scholarship {}", studentUserId, scholarshipId);
         
         try {
@@ -99,6 +105,13 @@ public class ScholarshipController {
             @PathVariable Long scholarshipId,
             @RequestBody ApplicationSubmitRequest request) {
 
+        // R2: only students apply, and always as themselves (the id in the body is ignored)
+        AuthUser user = authorizationService.requireAuthenticated();
+        if (!user.hasRole("STUDENT")) {
+            authorizationService.requireAdmin();
+        } else {
+            request.setStudentId(user.id());
+        }
         log.info("Submitting application for scholarship {}", scholarshipId);
 
         try {
@@ -120,6 +133,7 @@ public class ScholarshipController {
     public ResponseEntity<ApiResponse<List<StudentApplicationDto>>> getStudentApplications(
             @PathVariable Long studentId) {
 
+        authorizationService.requireSelfOrAdmin(studentId);
         log.info("Getting applications for student {}", studentId);
 
         try {
@@ -141,6 +155,7 @@ public class ScholarshipController {
     public ResponseEntity<ApiResponse<List<InstitutionApplicationDto>>> getInstitutionApplications(
             @PathVariable Long institutionId) {
 
+        authorizationService.requireAdmin();
         log.info("Getting applications for institution {}", institutionId);
 
         try {
@@ -162,6 +177,8 @@ public class ScholarshipController {
     public ResponseEntity<ApiResponse<List<InstitutionApplicationDto>>> getInstitutionApplicationsByUser(
             @PathVariable Long userId) {
 
+        // R2: only the institution itself (or an admin) sees its applicants
+        authorizationService.requireSelfOrAdmin(userId);
         log.info("Getting applications for institution user {}", userId);
 
         try {
@@ -216,6 +233,7 @@ public class ScholarshipController {
      */
     @GetMapping({"/admin/all", "/all"})
     public ResponseEntity<ApiResponse<List<Scholarship>>> getAllScholarships() {
+        authorizationService.requireAdmin();
         List<Scholarship> scholarships = scholarshipService.getAllScholarships();
         return ResponseEntity.ok(ApiResponse.success(scholarships, "All scholarships retrieved"));
     }
@@ -230,6 +248,7 @@ public class ScholarshipController {
             @PathVariable Long id,
             @RequestBody Scholarship updatedData) {
 
+        authorizationService.requireAdmin();
         log.info("Updating scholarship: {}", id);
 
         try {
@@ -249,6 +268,7 @@ public class ScholarshipController {
      */
     @DeleteMapping({"/admin/{id}", "/{id}"})
     public ResponseEntity<ApiResponse<Void>> deleteScholarship(@PathVariable Long id) {
+        authorizationService.requireAdmin();
         log.info("Deleting scholarship: {}", id);
 
         try {

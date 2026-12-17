@@ -98,6 +98,10 @@ public class AuthController {
      */
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(@AuthenticationPrincipal UserDetails userDetails) {
+        if (userDetails == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error("Authentication is required"));
+        }
         authService.logout(userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.success("Logout successful", null));
     }

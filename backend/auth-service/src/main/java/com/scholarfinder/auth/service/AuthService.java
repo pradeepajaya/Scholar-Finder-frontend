@@ -60,11 +60,18 @@ public class AuthService {
             throw new AuthException("Email is already registered");
         }
 
+        // R2 / ISP-02: roles are never chosen freely by the caller. Public sign-up can only
+        // create STUDENT or INSTITUTION accounts; admin accounts are created by an admin.
+        Role requestedRole = request.getRole() == null ? Role.STUDENT : request.getRole();
+        if (requestedRole == Role.ADMIN) {
+            throw new AuthException("Admin accounts cannot be created through public registration");
+        }
+
         // Create new user
         User user = User.builder()
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole())
+                .role(requestedRole)
                 .isActive(true)
                 .isVerified(false)
                 .verificationToken(UUID.randomUUID().toString())
@@ -74,7 +81,7 @@ public class AuthService {
         log.info("New user registered: {} with role: {}", user.getEmail(), user.getRole());
 
         // Generate tokens
-        String accessToken = jwtTokenProvider.generateToken(user.getEmail());
+        String accessToken = issueAccessToken(user);
         String refreshToken = createRefreshToken(user);
 
         return buildAuthResponse(user, accessToken, refreshToken);
@@ -117,7 +124,7 @@ public class AuthService {
 
         user = userRepository.save(user);
 
-        String accessToken = jwtTokenProvider.generateToken(user.getEmail());
+        String accessToken = issueAccessToken(user);
         String refreshToken = createRefreshToken(user);
 
         log.info("Student account ready for email: {}", user.getEmail());
@@ -148,7 +155,7 @@ public class AuthService {
             userRepository.save(user);
 
             // Generate tokens
-            String accessToken = jwtTokenProvider.generateToken(authentication);
+            String accessToken = issueAccessToken(user);
             String refreshToken = createRefreshToken(user, Boolean.TRUE.equals(request.getRememberMe()));
 
             log.info("User logged in: {}", user.getEmail());
@@ -201,7 +208,7 @@ public class AuthService {
         user.setLastLogin(LocalDateTime.now());
         userRepository.save(user);
 
-        String accessToken = jwtTokenProvider.generateToken(user.getEmail());
+        String accessToken = issueAccessToken(user);
         String refreshToken = createRefreshToken(user);
 
         log.info("Student account recovered for email: {}", user.getEmail());
@@ -294,7 +301,7 @@ public class AuthService {
         refreshTokenRepository.delete(refreshToken);
 
         // Generate new tokens
-        String newAccessToken = jwtTokenProvider.generateToken(user.getEmail());
+        String newAccessToken = issueAccessToken(user);
         boolean rememberMeSession = refreshToken.getExpiresAt()
                 .isAfter(LocalDateTime.now().plusDays(DEFAULT_REFRESH_TOKEN_DAYS));
         String newRefreshToken = createRefreshToken(user, rememberMeSession);
@@ -393,6 +400,17 @@ public class AuthService {
 
         refreshTokenRepository.save(refreshToken);
         return refreshToken.getToken();
+    }
+
+    /**
+     * Access tokens carry the user id and role so that
+     * other services can authorise requests without trusting client-supplied ids (R2 / ISP-02).
+     */
+    private String issueAccessToken(User user) {
+        java.util.Map<String, Object> claims = new java.util.HashMap<>();
+        claims.put("uid", user.getId());
+        claims.put("role", user.getRole().name());
+        return jwtTokenProvider.generateToken(claims, user.getEmail());
     }
 
     private AuthResponse buildAuthResponse(User user, String accessToken, String refreshToken) {
