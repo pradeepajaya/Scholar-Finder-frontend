@@ -101,8 +101,7 @@ services:
       - SPRING_REDIS_PORT=6379
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:eureka123@discovery-service:8761/eureka/
       - SPRING_PROFILES_ACTIVE=docker
-      - JWT_SECRET=your-256-bit-secret-key-here-make-it-long-and-secure-for-production
-      - JWT_SECRET=c3VwZXJzZWNyZXRrZXlzdXBlcnNlY3JldGtleTEyMzQ1Ng==
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in backend/.env (see .env.example)}
       - JWT_EXPIRATION=86400000
       - NOTIFICATION_SERVICE_URL=http://notification-service:8085
       - NOTIFICATION_REQUEST_TIMEOUT_SECONDS=${NOTIFICATION_REQUEST_TIMEOUT_SECONDS:-45}
@@ -129,6 +128,7 @@ services:
       - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:eureka123@discovery-service:8761/eureka/
       - SPRING_PROFILES_ACTIVE=docker
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in backend/.env (see .env.example)}
     depends_on:
       postgres:
         condition: service_healthy
@@ -151,6 +151,7 @@ services:
       - SPRING_DATASOURCE_PASSWORD=scholarfinder123
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:eureka123@discovery-service:8761/eureka/
       - SPRING_PROFILES_ACTIVE=docker
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in backend/.env (see .env.example)}
       - NOTIFICATION_SERVICE_URL=http://notification-service:8085
       - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@scholarfinder.lk}
     depends_on:
@@ -173,6 +174,7 @@ services:
       - SPRING_DATASOURCE_PASSWORD=scholarfinder123
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:eureka123@discovery-service:8761/eureka/
       - SPRING_PROFILES_ACTIVE=docker
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in backend/.env (see .env.example)}
       - MAIL_HOST=${MAIL_HOST:-sandbox.smtp.mailtrap.io}
       - MAIL_PORT=${MAIL_PORT:-2525}
       - MAIL_USERNAME=${MAIL_USERNAME:-}
