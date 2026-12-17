@@ -45,7 +45,7 @@ eureka:
 # JWT Configuration
 jwt:
   secret: ${JWT_SECRET}  # never commit the key; supplied by the environment (R8)
-  expiration: 86400000  # 24 hours in milliseconds
+  expiration: ${JWT_EXPIRATION:900000}  # 15 minutes (R1 / ISP-01)
   refresh-expiration: 604800000  # 7 days in milliseconds
 
 app:
