@@ -5,6 +5,7 @@ import com.scholarfinder.scholarship.dto.ProfilePictureRequest;
 import com.scholarfinder.scholarship.dto.StudentProfileRequest;
 import com.scholarfinder.scholarship.dto.StudentProfileResponse;
 import com.scholarfinder.scholarship.service.StudentProfileService;
+import com.scholarfinder.scholarship.support.SafeErrors;
 import com.scholarfinder.scholarship.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +40,7 @@ public class StudentProfileController {
         } catch (Exception e) {
             log.error("Error saving student profile: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to save student profile: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to save student profile. " + SafeErrors.message(e)));
         }
     }
 
@@ -55,7 +56,7 @@ public class StudentProfileController {
         } catch (Exception e) {
             log.error("Error retrieving student profiles: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to retrieve student profiles: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to retrieve student profiles. " + SafeErrors.message(e)));
         }
     }
 
@@ -71,7 +72,7 @@ public class StudentProfileController {
         } catch (Exception e) {
             log.error("Error retrieving student profile: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to retrieve student profile: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to retrieve student profile. " + SafeErrors.message(e)));
         }
     }
 
@@ -89,7 +90,7 @@ public class StudentProfileController {
         } catch (Exception e) {
             log.error("Error updating student profile picture: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to update profile picture: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to update profile picture. " + SafeErrors.message(e)));
         }
     }
 }
