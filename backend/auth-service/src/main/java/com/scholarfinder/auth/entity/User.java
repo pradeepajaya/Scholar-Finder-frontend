@@ -56,6 +56,19 @@ public class User {
     @Column(name = "profile_picture_url", columnDefinition = "TEXT")
     private String profilePictureUrl;
 
+    // R1 / ISP-01: failed sign-in tracking for throttling and temporary lockout
+    @Column(name = "failed_login_attempts")
+    @Builder.Default
+    private Integer failedLoginAttempts = 0;
+
+    @Column(name = "locked_until")
+    private LocalDateTime lockedUntil;
+
+    // R1 / ISP-01: wrong reset-code attempts
+    @Column(name = "reset_attempts")
+    @Builder.Default
+    private Integer resetAttempts = 0;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

@@ -1282,3 +1282,8 @@ WHERE user_id = (SELECT id FROM auth.users WHERE email = 'eric@scholarfinder.lk'
 -- optional: increment profile completion or add sample data for these users if needed
 
 COMMIT;
+
+-- Security controls (R1) - see migrations/2026-12-17-security-controls.sql
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS failed_login_attempts INTEGER DEFAULT 0;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS locked_until TIMESTAMP;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS reset_attempts INTEGER DEFAULT 0;

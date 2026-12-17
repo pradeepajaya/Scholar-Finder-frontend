@@ -102,7 +102,7 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:eureka123@discovery-service:8761/eureka/
       - SPRING_PROFILES_ACTIVE=docker
       - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in backend/.env (see .env.example)}
-      - JWT_EXPIRATION=86400000
+      - JWT_EXPIRATION=${JWT_EXPIRATION:-900000}
       - NOTIFICATION_SERVICE_URL=http://notification-service:8085
       - NOTIFICATION_REQUEST_TIMEOUT_SECONDS=${NOTIFICATION_REQUEST_TIMEOUT_SECONDS:-45}
     depends_on:
