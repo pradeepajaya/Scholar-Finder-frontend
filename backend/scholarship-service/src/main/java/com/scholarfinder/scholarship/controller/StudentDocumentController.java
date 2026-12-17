@@ -3,6 +3,7 @@ package com.scholarfinder.scholarship.controller;
 import com.scholarfinder.scholarship.dto.ApiResponse;
 import com.scholarfinder.scholarship.dto.StudentDocumentDto;
 import com.scholarfinder.scholarship.service.StudentDocumentService;
+import com.scholarfinder.scholarship.support.SafeErrors;
 import com.scholarfinder.scholarship.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +38,7 @@ public class StudentDocumentController {
         } catch (Exception e) {
             log.error("Error retrieving student documents: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to retrieve student documents: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to retrieve student documents. " + SafeErrors.message(e)));
         }
     }
 
@@ -57,7 +58,7 @@ public class StudentDocumentController {
         } catch (Exception e) {
             log.error("Error saving student document: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to save student document: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to save student document. " + SafeErrors.message(e)));
         }
     }
 
@@ -72,7 +73,7 @@ public class StudentDocumentController {
         } catch (Exception e) {
             log.error("Error removing student document: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to remove student document: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to remove student document. " + SafeErrors.message(e)));
         }
     }
 }

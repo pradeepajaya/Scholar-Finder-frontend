@@ -5,6 +5,7 @@ import com.scholarfinder.scholarship.dto.InstitutionApplicationDto;
 import com.scholarfinder.scholarship.entity.Scholarship;
 import com.scholarfinder.scholarship.service.ApplicationService;
 import com.scholarfinder.scholarship.service.ScholarshipService;
+import com.scholarfinder.scholarship.support.SafeErrors;
 import com.scholarfinder.scholarship.security.AuthorizationService;
 import com.scholarfinder.scholarship.security.AuthUser;
 import lombok.RequiredArgsConstructor;
@@ -46,7 +47,7 @@ public class ScholarshipController {
         } catch (Exception e) {
             log.error("Error getting matches: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to get matches: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to get matches. " + SafeErrors.message(e)));
         }
     }
 
@@ -91,7 +92,7 @@ public class ScholarshipController {
         } catch (Exception e) {
             log.error("Error getting match details: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to get match details: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to get match details. " + SafeErrors.message(e)));
         }
     }
 
@@ -120,7 +121,7 @@ public class ScholarshipController {
         } catch (Exception e) {
             log.error("Error submitting application: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to submit application: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to submit application. " + SafeErrors.message(e)));
         }
     }
 
@@ -142,7 +143,7 @@ public class ScholarshipController {
         } catch (Exception e) {
             log.error("Error getting student applications: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to retrieve applications: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to retrieve applications. " + SafeErrors.message(e)));
         }
     }
 
@@ -164,7 +165,7 @@ public class ScholarshipController {
         } catch (Exception e) {
             log.error("Error getting applications: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to retrieve applications: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to retrieve applications. " + SafeErrors.message(e)));
         }
     }
 
@@ -188,7 +189,7 @@ public class ScholarshipController {
         } catch (Exception e) {
             log.error("Error getting applications by institution user: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to retrieve applications: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to retrieve applications. " + SafeErrors.message(e)));
         }
     }
 
@@ -257,7 +258,7 @@ public class ScholarshipController {
         } catch (Exception e) {
             log.error("Error updating scholarship: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to update scholarship: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to update scholarship. " + SafeErrors.message(e)));
         }
     }
 
@@ -277,7 +278,7 @@ public class ScholarshipController {
         } catch (Exception e) {
             log.error("Error deleting scholarship: {}", e.getMessage(), e);
             return ResponseEntity.badRequest()
-                .body(ApiResponse.error("Failed to delete scholarship: " + e.getMessage()));
+                .body(ApiResponse.error("Failed to delete scholarship. " + SafeErrors.message(e)));
         }
     }
 
