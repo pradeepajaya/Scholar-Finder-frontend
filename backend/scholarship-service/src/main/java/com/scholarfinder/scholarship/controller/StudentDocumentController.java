@@ -47,7 +47,13 @@ public class StudentDocumentController {
             @PathVariable Long studentId,
             @PathVariable String documentKey,
             @RequestBody StudentDocumentDto request) {
+<<<<<<< Updated upstream
         authorizationService.requireSelfOrAdmin(studentId);
+=======
+        // R2 + R4: only the document owner (or an admin) may upload or overwrite documents
+        var user = authorizationService.requireSelfOrAdmin(studentId);
+        auditLogger.record("DOCUMENT_UPLOAD", user, "PUT", "/api/scholarships/students/" + studentId + "/documents", "requested");
+>>>>>>> Stashed changes
         try {
             StudentDocumentDto document = studentDocumentService.upsertDocument(
                 studentId,
